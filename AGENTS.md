@@ -140,3 +140,4 @@ Design: `.agents/scan-plan.md`. The modules are in `Src/Scan/`.
   values with `_`, and add new WoW API globals to `stds.wow` there. On Windows there is no launcher:
   run `lua "%APPDATA%\luarocks\bin\luacheck"` with `LUA_PATH` set (see `.agents/luacheck-plan.md`).
 - Run the tests with `lua Tests/<name>.lua` from the repository root.
+- Tests check behaviour, not text: do not add tests for task wording, labels, translations or other UI text.

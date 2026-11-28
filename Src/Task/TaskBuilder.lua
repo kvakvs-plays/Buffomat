@@ -53,8 +53,13 @@ function module:FormatItemBuffInactiveText(name, count)
   return string.format("%s (x%d)", name, count)
 end
 
+---Task text for an item in the bags: " [icon] [link] (xCount)".
+---@param bag number
+---@param slot number
+---@param count number How many the bags hold
+---@param suffix string|nil Shown in the brackets instead of the count, as for a reusable item
 ---@return string
-function module:FormatItemBuffText(bag, slot, count)
+function module:FormatItemBuffText(bag, slot, count, suffix)
   local itemInfo = envModule.GetContainerItemInfo(bag, slot)
   local picture = ""
 
@@ -63,6 +68,9 @@ function module:FormatItemBuffText(bag, slot, count)
     picture = ngStringsModule:FormatTexture( --[[@as string]] itemInfo.iconFileID)
   end
 
+  if suffix then
+    return string.format(" %s %s (%s)", picture, itemInfo.hyperlink, suffix)
+  end
   return string.format(" %s %s (x%d)", picture, itemInfo.hyperlink, count)
 end
 
@@ -601,11 +609,16 @@ end
 function module:AddConsumableSelfbuff_HaveItemReady(buffDef, bestItemIdAvailable, bag, slot, count, _playerUnit,
                                                             target)
   local taskText = _t("task.type.Consume")
+  local suffix = nil ---@type string|nil
   if buffDef.petBuff then
     taskText = _t("task.type.tbcHunterPetBuff")
+  elseif buffDef.isReusableItem then
+    -- Not used up: "Use [item] (reusable)" rather than "Consume [item] (x1)"
+    taskText = _t("task.type.Use")
+    suffix = _t("task.hint.reusable")
   end
 
-  local task = taskModule:Create(self:FormatItemBuffText(bag, slot, count or 0), nil)
+  local task = taskModule:Create(self:FormatItemBuffText(bag, slot, count or 0, suffix), nil)
       :PrefixText(taskText)
       :LinkToBuffDef(buffDef)
   --:Target(buffTargetModule:FromSelf(playerUnit))

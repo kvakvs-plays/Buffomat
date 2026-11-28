@@ -354,6 +354,8 @@ function englishModule:Translations()
     ["reminder.xp.sleepingBag"] = "unroll your sleeping bag",
     ["reminder.xp.rested"] = "rested %d%% of a level",
     ["tooltip.scroll.bestInBag"] = " (best scroll in your bag)",
+    ["tooltip.item.reusable"] = "reusable item, not used up",
+    ["task.hint.reusable"] = "reusable",
     ["consumeType.food"] = "Food",
     ["consumeType.elixir"] = "Elixir",
     ["consumeType.scroll"] = "Scroll",

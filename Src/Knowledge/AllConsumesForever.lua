@@ -91,7 +91,8 @@ function module:_SetupReusableItems(allBuffs)
   -- Elemental Attractor: Magical Awareness (detect Motes of Unstable Magic), 2 hours, 30 s cooldown
   buffDefModule:foreverConsumable(allBuffs, 1297774, 281371)
       :IsDefault(true)
-      :RequireItemInBag()
+      :ReusableItem()
+      :ExtraText(_t("tooltip.item.reusable"))
       :SingleDuration(allBuffsModule.TWO_HOURS)
       :Category("classicBuff")
 end

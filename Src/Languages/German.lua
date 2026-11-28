@@ -337,6 +337,8 @@ function germanModule:Translations()
     ["tooltip.elixir.bestInBag"] = " (bestes Elixier in der Tasche)",
     ["tooltip.food.bestInBag"] = " (bestes Essen in der Tasche)",
     ["tooltip.scroll.bestInBag"] = " (beste Rolle in der Tasche)",
+    ["tooltip.item.reusable"] = "wiederverwendbarer Gegenstand, wird nicht verbraucht",
+    ["task.hint.reusable"] = "wiederverwendbar",
 
     ["consumeType.food"] = "Essen",
     ["consumeType.elixir"] = "Elixier",

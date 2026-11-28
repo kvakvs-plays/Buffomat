@@ -177,7 +177,7 @@ end
 function module:PlayerNeedsConsumable(buff, need, playerUnit)
   -- A reusable item is not a missing consumable: without it in the bags, or while it cools
   -- down, nothing is asked for. IsReady wakes the scan when the cooldown ends.
-  if buff.requireItemInBag and not self:HasItem(buff.items or {}, true) then
+  if buff.isReusableItem and not self:HasItem(buff.items or {}, true) then
     return
   end
 

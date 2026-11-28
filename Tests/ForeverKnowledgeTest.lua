@@ -292,7 +292,7 @@ do
   -- Reusable items: on by default, asked for only while carried
   local awareness = warrior[1297774]
   assert(awareness and contains(awareness.items, 281371), "Magical Awareness from the Elemental Attractor")
-  assert(awareness.default and awareness.requireItemInBag and awareness.isConsumable, "on, only while carried")
+  assert(awareness.default and awareness.isReusableItem and awareness.isConsumable, "on, only while carried")
   equal(awareness.singleDuration, 7200, "Magical Awareness lasts 2 hours")
   equal(eraMage[1297774], nil, "Era has no Elemental Attractor")
 end

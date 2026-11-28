@@ -337,6 +337,8 @@ function frenchModule:Translations()
     ["tooltip.elixir.bestInBag"] = " (meilleur élixir dans vos sacs)",
     ["tooltip.food.bestInBag"] = " (meilleure nourriture dans vos sacs)",
     ["tooltip.scroll.bestInBag"] = " (meilleur parchemin dans vos sacs)",
+    ["tooltip.item.reusable"] = "objet réutilisable, non consommé",
+    ["task.hint.reusable"] = "réutilisable",
 
     ["consumeType.food"] = "Nourriture",
     ["consumeType.elixir"] = "Élixir",

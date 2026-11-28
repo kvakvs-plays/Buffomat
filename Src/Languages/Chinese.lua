@@ -337,6 +337,8 @@ function chineseModule:Translations()
     ["tooltip.elixir.bestInBag"] = "（背包中最佳药剂）",
     ["tooltip.food.bestInBag"] = "（背包中最佳食物）",
     ["tooltip.scroll.bestInBag"] = "（背包中最佳卷轴）",
+    ["tooltip.item.reusable"] = "可重复使用的物品，不会消耗",
+    ["task.hint.reusable"] = "可重复使用",
 
     ["consumeType.food"] = "食物",
     ["consumeType.elixir"] = "药剂",

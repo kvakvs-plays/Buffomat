@@ -363,6 +363,8 @@ function russianModule:Translations()
     ["reminder.xp.sleepingBag"] = "расстелите спальный мешок",
     ["reminder.xp.rested"] = "отдых %d%% уровня",
     ["tooltip.scroll.bestInBag"] = " (лучший свиток в сумке)",
+    ["tooltip.item.reusable"] = "многоразовый предмет, не расходуется",
+    ["task.hint.reusable"] = "многоразовый",
 
     ["consumeType.food"] = "Еда",
     ["consumeType.elixir"] = "Эликсир",

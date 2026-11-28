@@ -423,7 +423,7 @@ end
 do
   local AWARENESS, ATTRACTOR_ITEM = 1297774, 281371
   local f = setup({ class = "MAGE" })
-  f:buff({ id = AWARENESS, name = "Magical Awareness", isConsumable = true, requireItemInBag = true,
+  f:buff({ id = AWARENESS, name = "Magical Awareness", isConsumable = true, isReusableItem = true,
     items = { ATTRACTOR_ITEM } })
   f:start()
   equal(#f:tasks(), 0, "not carried: no missing consumable task")
