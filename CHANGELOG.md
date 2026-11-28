@@ -10,7 +10,8 @@ The window stops at the next top-level heading, so the legacy changelog below is
 
 - **Buff list in columns.** The buff selection window shows the buff name, the extra text and the buttons
   in columns. A long name or extra text is cut and shown in full in a tooltip. The window keeps its size
-  and position when you change the profile or hide a category, and until you reload.
+  and position when you change the profile or hide a category, and until you reload. The category
+  titles are white and heavier, and the buffs of a category are in a bordered box.
 - **Magical Awareness (Forever).** Buffomat reminds you to use the Elemental Attractor when its Magical
   Awareness buff is missing. It is on by default and asks only while the Elemental Attractor is in your
   bags and off cooldown.

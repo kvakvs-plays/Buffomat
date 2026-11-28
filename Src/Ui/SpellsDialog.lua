@@ -60,6 +60,10 @@ local COLUMN_COUNT = 5
 local FIXED_WIDTH = ICON_COLUMN_WIDTH + CHECK_COLUMN_WIDTH + COLUMN_SPACING * (COLUMN_COUNT - 1)
 local TABLE_LAYOUT = "BuffomatSpellTable"
 local COLUMNS_KEY = "bomColumns"
+local INSET_GROUP = "BuffomatInsetGroup"
+local INSET_PADDING = 6 -- between the border and the buffs
+local INSET_MARGIN_BOTTOM = 6 -- below the border, before the next category
+local HEADING_CHECKBOX_WIDTH = 32
 
 module.frameStatus = module.frameStatus or { width = 650, height = 400 }
 module.generation = module.generation or 0
@@ -193,6 +197,75 @@ libGUI:RegisterLayout(TABLE_LAYOUT, function(content, children)
   end
   tableLayout(content, children)
 end)
+
+--endregion
+
+--region Inset group
+
+-- A container with an inset border and a dark background around its children. Unlike the AceGUI
+-- InlineGroup it has no title and so no empty line above the border.
+
+local function insetWidthSet(self, width)
+  local content = self.content
+  local contentWidth = math_max(0, width - INSET_PADDING * 2)
+  content:SetWidth(contentWidth)
+  content.width = contentWidth
+end
+
+local function insetHeightSet(self, height)
+  local content = self.content
+  local contentHeight = math_max(0, height - INSET_PADDING * 2 - INSET_MARGIN_BOTTOM)
+  content:SetHeight(contentHeight)
+  content.height = contentHeight
+end
+
+local function insetLayoutFinished(self, _width, height)
+  if self.noAutoHeight then
+    return
+  end
+  self:SetHeight((height or 0) + INSET_PADDING * 2 + INSET_MARGIN_BOTTOM)
+end
+
+local function insetAcquire(self)
+  self:SetWidth(300)
+  self:SetHeight(100)
+end
+
+local insetBackdrop = {
+  bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+  edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+  tile = true,
+  tileSize = 16,
+  edgeSize = 12,
+  insets = { left = 2, right = 2, top = 2, bottom = 2 },
+}
+
+libGUI:RegisterWidgetType(INSET_GROUP, function()
+  local frame = CreateFrame("Frame", nil, UIParent)
+  frame:SetFrameStrata("FULLSCREEN_DIALOG")
+
+  -- TBC 2.5.x has no backdrop without the template
+  local border = CreateFrame("Frame", nil, frame, "BackdropTemplate")
+  border:SetPoint("TOPLEFT", 0, 0)
+  border:SetPoint("BOTTOMRIGHT", 0, INSET_MARGIN_BOTTOM)
+  border:SetBackdrop(insetBackdrop)
+  border:SetBackdropColor(0, 0, 0, 0.4)
+  border:SetBackdropBorderColor(0.4, 0.4, 0.4)
+
+  local content = CreateFrame("Frame", nil, border)
+  content:SetPoint("TOPLEFT", INSET_PADDING, -INSET_PADDING)
+  content:SetPoint("BOTTOMRIGHT", -INSET_PADDING, INSET_PADDING)
+
+  return libGUI:RegisterAsContainer({
+    frame = frame,
+    content = content,
+    type = INSET_GROUP,
+    OnAcquire = insetAcquire,
+    OnWidthSet = insetWidthSet,
+    OnHeightSet = insetHeightSet,
+    LayoutFinished = insetLayoutFinished,
+  })
+end, 1)
 
 --endregion
 
@@ -403,13 +476,14 @@ function module:AddCategoryHeading(cat)
   self.scrollFrame:AddChild(headingPanel)
 
   local label = libGUI:Create("Label")
-  label:SetFont("Fonts\\FRIZQT__.TTF", 16, "OUTLINE")
-  label:SetText(buffomatModule:Color("aaaaaa", self:CategoryLabel(cat)))
+  -- The game fonts have no bold variant; the thick outline makes the letters heavier
+  label:SetFont("Fonts\\FRIZQT__.TTF", 16, "THICKOUTLINE")
+  label:SetText(buffomatModule:Color("ffffff", self:CategoryLabel(cat)))
   label:SetWidth(naturalTextWidth(label.label) + COLUMN_SPACING)
   headingPanel:AddChild(label)
 
   local showCategoryCheckbox = libGUI:Create("CheckBox")
-  showCategoryCheckbox:SetWidth(32)
+  showCategoryCheckbox:SetWidth(HEADING_CHECKBOX_WIDTH)
   showCategoryCheckbox:SetValue(not self:CategoryIsHidden(cat))
   showCategoryCheckbox:SetLabel("")
   showCategoryCheckbox:SetCallback("OnValueChanged", function(_control, _callbackName, value)
@@ -419,12 +493,12 @@ function module:AddCategoryHeading(cat)
   headingPanel:AddChild(showCategoryCheckbox)
 end
 
----The buffs of one category as a table: icon | on/off | name | extra text | buttons
+---The buffs of one category as a table in an inset border: icon | on/off | name | extra text | buttons
 ---@param buffs BomBuffDefinition[]
 function module:AddBuffTable(buffs)
   local columns = { nameCells = {}, extraCells = {}, controlsWidth = 0 } ---@type SpellsDialogColumns
 
-  local buffTable = libGUI:Create("SimpleGroup")
+  local buffTable = libGUI:Create(INSET_GROUP)
   buffTable:SetFullWidth(true)
   buffTable:SetUserData(COLUMNS_KEY, columns)
   buffTable:SetUserData("table", {
