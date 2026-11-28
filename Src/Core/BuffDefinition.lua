@@ -1046,29 +1046,23 @@ function buffDefClass:ShowItemsProvidingBuff()
   BuffomatAddon:Print(output)
 end
 
----Creates text for spell list dialog for this buff, if the text is not available, queries the server
----and applies the callback when its available.
----@param textReadyFn fun(text: string)
-function buffDefClass:SetSpellListText(textReadyFn)
+---The name of this buff for the spell list dialog. If the name is not available, queries the server
+---and calls the callback when it is.
+---@param nameReadyFn fun(name: string)
+function buffDefClass:GetSpellListName(nameReadyFn)
   -- Having 'consumeGroupTitle' set will override buff single text from the iteminfo
   if self.consumeGroupTitle then
-    local text = self.consumeGroupTitle
-    if self.extraText then
-      text = text .. ": " .. buffomatModule:Color("bbbbee", self.extraText)
-    end
-    textReadyFn(text)
+    nameReadyFn(self.consumeGroupTitle)
   else
-    -- Await for an async request
-    local buff = self
-    self:GetSingleText(
-      function(buffLabelText)
-        if buff.type == "weapon" then
-          buffLabelText = buffLabelText .. ": " .. buffomatModule:Color("bbbbee", _t("TooltipIncludesAllRanks"))
-        elseif buff.extraText then
-          buffLabelText = buffLabelText .. ": " .. buffomatModule:Color("bbbbee", buff.extraText)
-        end
-        textReadyFn(buffLabelText)
-      end
-    ) -- update when spell loaded
+    self:GetSingleText(nameReadyFn) -- update when spell loaded
   end
+end
+
+---The text for the extra column of the spell list dialog, shown to the right of the name.
+---@return string|nil
+function buffDefClass:SpellListExtraText()
+  if self.type == "weapon" and not self.consumeGroupTitle then
+    return _t("TooltipIncludesAllRanks")
+  end
+  return self.extraText
 end
