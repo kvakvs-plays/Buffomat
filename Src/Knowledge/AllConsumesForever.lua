@@ -81,6 +81,19 @@ function module:SetupForeverConsumables(allBuffs, enchantments)
   self:_SetupFlasks(allBuffs)
   self:_SetupScrolls(allBuffs)
   self:_SetupImbueScrolls(allBuffs, enchantments)
+  self:_SetupReusableItems(allBuffs)
+end
+
+---Buffs from reusable items, which are not used up. They are on by default and asked for only
+---while the item is in the bags.
+---@param allBuffs BomBuffDefinition[]
+function module:_SetupReusableItems(allBuffs)
+  -- Elemental Attractor: Magical Awareness (detect Motes of Unstable Magic), 2 hours, 30 s cooldown
+  buffDefModule:foreverConsumable(allBuffs, 1297774, 281371)
+      :IsDefault(true)
+      :RequireItemInBag()
+      :SingleDuration(allBuffsModule.TWO_HOURS)
+      :Category("classicBuff")
 end
 
 ---Forever food gives one stat per Well Fed aura, with values that grow with the food's level.

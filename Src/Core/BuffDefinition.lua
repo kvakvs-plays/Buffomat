@@ -108,6 +108,7 @@ end
 ---@field reagentRequired WowItemId[] Reagent item ids required for group buff
 ---@field requiresForm number Required shapeshift form ID to cast this buff
 ---@field requiresOutdoors boolean Spell can only be cast outdoors
+---@field requireItemInBag boolean|nil A reusable item: the buff is asked for only while one of `items` is in the bags and off cooldown
 ---@field requireWarlockPet boolean For Soul Link - must check if a demon pet is present
 ---@field sacrificeAuraIds WowSpellId[]|nil Aura id for demonic sacrifice of that pet. Do not summon if buff is present.
 ---@field section string Custom section to begin new spells group in the row builder
@@ -488,6 +489,14 @@ end
 ---@return BomBuffDefinition
 function buffDefClass:LockIfHaveItem(itemIds)
   self.lockIfHaveItem = itemIds
+  return self
+end
+
+---A reusable item which the player may not carry: the buff is asked for only while one of its
+---items is in the bags and off cooldown, never as a missing consumable.
+---@return BomBuffDefinition
+function buffDefClass:RequireItemInBag()
+  self.requireItemInBag = true
   return self
 end
 

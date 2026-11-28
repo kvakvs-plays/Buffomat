@@ -6,6 +6,12 @@ Src/Changelog.lua). Start every point with a short title phrase in bold: the win
 The window stops at the next top-level heading, so the legacy changelog below is not shown.
 -->
 
+## Buffomat Classic 2026.11.6
+
+- **Magical Awareness (Forever).** Buffomat reminds you to use the Elemental Attractor when its Magical
+  Awareness buff is missing. It is on by default and asks only while the Elemental Attractor is in your
+  bags and off cooldown.
+
 ## Buffomat Classic 2026.11.5
 
 - **What's new window.** This list of changes is now in the game: the versions on the left, and the changes

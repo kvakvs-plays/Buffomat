@@ -13,7 +13,7 @@ import zipfile
 from typing import Dict, Iterator, List, Tuple
 
 # Version bumping rules: Begin each new month with <year>.<month>.0 and increase by 1 with every new bump.
-VERSION = "2026.11.5"  # year.month.build_num
+VERSION = "2026.11.6"  # year.month.build_num
 
 ADDON_NAME_CLASSIC = "BuffomatClassic"  # Directory and zip name
 ADDON_TITLE_CLASSIC = "Buffomat Classic"  # Title field in TOC

@@ -419,6 +419,39 @@ do
   print("PASS: solo warrior with a weapon stone")
 end
 
+-- A reusable item (Elemental Attractor) is asked for only while it is in the bags and ready
+do
+  local AWARENESS, ATTRACTOR_ITEM = 1297774, 281371
+  local f = setup({ class = "MAGE" })
+  f:buff({ id = AWARENESS, name = "Magical Awareness", isConsumable = true, requireItemInBag = true,
+    items = { ATTRACTOR_ITEM } })
+  f:start()
+  equal(#f:tasks(), 0, "not carried: no missing consumable task")
+
+  f:item(0, 3, ATTRACTOR_ITEM, 1)
+  f:fire("BAG_UPDATE_DELAYED")
+  f:advance(0.5)
+  local tasks = f:tasks()
+  equal(#tasks, 1); equal(tasks[1]:find("item:" .. ATTRACTOR_ITEM, 1, true) ~= nil, true)
+
+  f:aura("player", AWARENESS, { duration = 7200, expirationTime = f.state.now + 7200 })
+  f:fire("UNIT_AURA", "player")
+  f:advance(0.5)
+  equal(#f:tasks(), 0, "buffed")
+
+  -- The buff is gone while the item cools down: nothing until the cooldown ends
+  f:removeAura("player", AWARENESS)
+  f:item(0, 3, ATTRACTOR_ITEM, 1, { cooldownStart = f.state.now, cooldownDuration = 30 })
+  f:fire("BAG_UPDATE_COOLDOWN")
+  f:fire("UNIT_AURA", "player")
+  f:advance(0.5)
+  equal(#f:tasks(), 0, "on cooldown: no task")
+  f:item(0, 3, ATTRACTOR_ITEM, 1)
+  f:advance(30)
+  equal(#f:tasks(), 1, "offered again when the cooldown ends")
+  print("PASS: reusable item only while in the bags")
+end
+
 -- Restrictions on a modern client
 do
   local f = setup({ modern = true, forever = true, class = "PRIEST" })

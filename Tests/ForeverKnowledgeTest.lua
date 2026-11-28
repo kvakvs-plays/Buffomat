@@ -288,6 +288,13 @@ do
   assert(contains(warrior[8120].items, 954), "Scroll of Strength I added")
   assert(warrior[8099] and #warrior[8099].items == 4, "Scrolls of Stamina I-IV")
   assert(contains(mage[25722].items, 287972), "Rumsey Rum Dark with its Forever item")
+
+  -- Reusable items: on by default, asked for only while carried
+  local awareness = warrior[1297774]
+  assert(awareness and contains(awareness.items, 281371), "Magical Awareness from the Elemental Attractor")
+  assert(awareness.default and awareness.requireItemInBag and awareness.isConsumable, "on, only while carried")
+  equal(awareness.singleDuration, 7200, "Magical Awareness lasts 2 hours")
+  equal(eraMage[1297774], nil, "Era has no Elemental Attractor")
 end
 
 -- Forever reminders: Camp Benefits and XP bonuses, account options on by default, both hidden at level 60
