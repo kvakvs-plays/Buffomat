@@ -324,9 +324,16 @@ do
   f.units.raid14.dead = true
   f:fire("UNIT_AURA", "raid14") -- a death removes the auras
   f:advance(0.5)
-  tasks = f:tasks()
-  equal(count(tasks, "[Resurrection]"), 1); equal(count(tasks, "task.type.Resurrect"), 1)
-  equal(count(tasks, "[Fortitude]"), 1, "no buff for the dead")
+  equal(#pass.tasklist.tasks, 1, "the death also pauses buffs in other subgroups")
+  equal(pass.tasklist:SelectTask().action.spellId, RESURRECTION)
+  equal(f.panel.buttonEnabled, true)
+  f.units.raid14.incomingRes = true
+  f:fire("INCOMING_RESURRECT_CHANGED", "raid14")
+  f:advance(0.5)
+  equal(#pass.tasklist.tasks, 0, "an incoming resurrection does not end the pause")
+  equal(#f.panel.messages, 0)
+  equal(f.panel.buttonEnabled, false)
+  equal(f.state.macro, "")
   f.units.raid14.dead = false -- resurrected by somebody else: no event at all
   f:advance(2.5)
   equal(count(f:tasks(), "[Resurrection]"), 0, "the dead watch noticed")
@@ -368,18 +375,56 @@ do
   equal(count(tasks, "[Might]"), 2, "the rogue and the paladin get single blessings")
   equal(f.state.macro:find("/cast [@", 1, true) ~= nil, true, "one of the blessings is on the macro")
 
-  -- A dead warrior blocks the class blessing, which would miss them
+  -- A dead warrior pauses both the class blessing and the single blessings.
   f.units.raid3.dead = true
   f:fire("UNIT_AURA", "raid3")
   f:advance(0.5)
-  tasks = f:tasks()
-  equal(count(tasks, "[Greater Might]"), 1)
-  local bless
-  for _, task in ipairs(f:lib("Buffomat-ScanPass").tasklist.tasks) do
-    if task.actionLink == "[Greater Might]" then bless = task end
-  end
-  equal(bless.isInfo, true, "shown, but not offered while a warrior is dead")
+  local list = f:lib("Buffomat-ScanPass").tasklist
+  equal(#list.tasks, 0)
+  equal(#f.panel.messages, 0)
+  equal(f.panel.buttonEnabled, false)
+  equal(f.state.macro, "")
+
+  f.globals.BuffomatCharacter.WatchGroup[2] = false
+  f:lib("Buffomat-ScanScheduler"):Request("watchGroup")
+  f:advance(0.5)
+  equal(list:SelectTask().action.spellId, MIGHT, "unwatched groups do not pause buffing")
   print("PASS: paladin class blessings")
+end
+
+-- A death in a party on a client with raid-wide buffs. No resurrection spell is enabled.
+do
+  local f = setup({ modern = true, forever = true, class = "PRIEST" })
+  f:buff({ id = FORTITUDE, name = "Fortitude", singleMana = 100, groupMana = 500,
+    groupFamily = { PRAYER }, highestRankGroupId = PRAYER, groupText = "Prayer", groupLink = "[Prayer]" })
+  f.state.inGroup = true
+  for index = 1, 4 do
+    f:unit("party" .. index, { class = "MAGE" })
+  end
+  f:unit("partypet1", { dead = true })
+  f.units.party4.dead, f.units.party4.connected = true, false
+  f:start()
+  local list = f:lib("Buffomat-ScanPass").tasklist
+  equal(list:SelectTask().action.spellId, PRAYER, "pets and offline players do not pause buffs")
+
+  f.units.party2.ghost = true
+  f:fire("UNIT_AURA", "party2")
+  f:advance(0.5)
+  equal(#list.tasks, 0, "a ghost pauses raid-wide buffs")
+  equal(f.state.macro, "")
+  local scheduler = f:lib("Buffomat-ScanScheduler")
+  f.globals.BuffomatShared.DeathBlock = false
+  scheduler:Request("DeathBlock")
+  f:advance(0.5)
+  equal(list:SelectTask().action.spellId, PRAYER, "switching off the pause restores buffs")
+  f.globals.BuffomatShared.DeathBlock = true
+  scheduler:Request("DeathBlock")
+  f:advance(0.5)
+  equal(#list.tasks, 0)
+  f.units.party2.ghost = false
+  f:advance(2.5)
+  equal(list:SelectTask().action.spellId, PRAYER, "buffs resume without an aura event")
+  print("PASS: party death pause, settings and recovery")
 end
 
 -- A warrior alone with a sharpening stone

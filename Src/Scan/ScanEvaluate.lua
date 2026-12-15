@@ -346,12 +346,40 @@ function module:SelectBuffsToCancel(playerUnit, result)
   end
 end
 
+---Only deaths among players we watch can pause buffing. A resurrection in progress
+---still counts until the player is alive again.
+---@param roster BomRoster
+---@return boolean
+local function shouldPauseBuffs(roster)
+  if not BuffomatShared.DeathBlock or not roster.hasDead then
+    return false
+  end
+  for _, unit in ipairs(roster.units) do
+    if unit.isDead and unit.isConnected and unit.class ~= "pet" and unit ~= roster.target
+        and (not roster.isRaid or BuffomatCharacter.WatchGroup[unit.group])
+        and (not BuffomatShared.SameZone or unit.isSameZone) then
+      return true
+    end
+  end
+  return false
+end
+
 ---Work out who needs which buff.
 ---@param roster BomRoster
 ---@param result BomScanResult Emptied and filled
 ---@param auraFree boolean PvP match: only the buffs which can be decided without auras
 function module:Evaluate(roster, result, auraFree)
   result:Reset()
+  -- Keep the pass active so the dead watch can notice a resurrection without an event.
+  if shouldPauseBuffs(roster) then
+    result.resurrectionOnly = true
+    for _, buffDef in ipairs(allBuffsModule.selectedBuffs) do
+      if buffDef.type == "resurrection" then
+        self:EvaluateBuff(buffDef, roster, result)
+      end
+    end
+    return
+  end
   self:SelectTracking(result)
 
   if auraFree then

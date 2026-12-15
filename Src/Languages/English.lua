@@ -130,7 +130,7 @@ function englishModule:Translations()
     ["options.long.Carrot"] = "Remind to unequip Riding/Flight trinkets",
     ["options.long.CustomBuffSorting"] = "Show additional text field in the buff list. " ..
         "Any entered value will be used for sorting the buff tasks.",
-    ["options.long.DeathBlock"] = "Don't cast group buffs, when somebody is dead",
+    ["options.long.DeathBlock"] = "While a player in a group you watch is dead, offer only resurrections.",
     ["options.long.DontUseConsumables"] = "Use consumables only with Shift, Ctrl or Alt",
     ["options.long.FadeWhenNothingToDo"] = "Set Alpha opacity of the Buffomat window when there's nothing to do",
     ["options.long.GroupBuff"] = "Cast group buffs when necessary (extra reagent cost)",
@@ -236,7 +236,7 @@ function englishModule:Translations()
 
     ["castButton.inactive.AuraDataUnavailable"] = "Buff scan paused: aura data unavailable",
     ["castButton.inactive.PvPMatch"] = "PvP match: buffs hidden by the game",
-    ["castButton.inactive.DeadMember"] = "A party member is dead",
+    ["castButton.inactive.DeadMember"] = "A group member is dead",
     ["castButton.inactive.Flying"] = "Flying; Dismount disabled",
     ["castButton.inactive.InCombat"] = "You are in combat",
     ["castButton.inactive.Instance"] = "Buffing in dungeons disabled",

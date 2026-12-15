@@ -19,6 +19,7 @@ local addonName, ns = ...
 ---@field activeSeal BomBuffId? The paladin seal which is up
 ---@field forceTracking WowIconId? The only tracking which may be switched on; nil for any
 ---@field needsModifierKey boolean A task waits for a modifier key to be held
+---@field resurrectionOnly boolean A dead group member pauses all tasks except resurrection
 ---@field itemTargets table<BomBuffId, string> Name of the member who has a usable item's buff from the player; kept between passes
 local resultClass = {}
 resultClass.__index = resultClass
@@ -33,6 +34,7 @@ function module:New()
     trackingToActivate = {},
     buffsToCancel = {},
     needsModifierKey = false,
+    resurrectionOnly = false,
     itemTargets = {},
   }, resultClass)
 end
@@ -55,6 +57,7 @@ function resultClass:Reset()
   wipe(self.buffsToCancel)
   self.activeAura, self.activeSeal, self.forceTracking = nil, nil, nil
   self.needsModifierKey = false
+  self.resurrectionOnly = false
 end
 
 ---@param buffDef BomBuffDefinition

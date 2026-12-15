@@ -1074,7 +1074,8 @@ end
 function module:CreateBuffTasks(party, auraFree)
   for _, buffDef in ipairs(allBuffsModule.selectedBuffs) do
     -- if spell is enabled and we're in the correct shapeshift form
-    if buffDefModule:IsBuffEnabled(buffDef.buffId, nil)
+    if (not self.result.resurrectionOnly or buffDef.type == "resurrection")
+        and buffDefModule:IsBuffEnabled(buffDef.buffId, nil)
         and (buffDef.requiresForm == nil or playerStateModule.formId == buffDef.requiresForm)
         and (not auraFree or scanEvaluateModule:IsAuraFreeBuff(buffDef, party.player))
     then
@@ -1133,6 +1134,11 @@ end
 function module:Build(tasklist, roster, result, auraFree)
   self.tasklist, self.result = tasklist, result
   local player = roster.player
+
+  if result.resurrectionOnly then
+    self:CreateBuffTasks(roster, false)
+    return
+  end
 
   if auraFree then
     self:CreateBuffTasks(roster, true)

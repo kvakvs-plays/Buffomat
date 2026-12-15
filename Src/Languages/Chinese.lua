@@ -107,7 +107,7 @@ function chineseModule:Translations()
     ["options.long.BuffTarget"] = "强制给当前目标施放增益",
     ["options.long.Carrot"] = "提醒取消装备的骑乘/飞行饰品",
     ["options.long.CustomBuffSorting"] = "在增益列表中显示额外文本字段，输入值会用于增益任务排序。",
-    ["options.long.DeathBlock"] = "当有人死亡,不施放群体增益",
+    ["options.long.DeathBlock"] = "监控的小队中有玩家死亡时，只提示施放复活法术。",
     ["options.long.DontUseConsumables"] = "仅通过 Shift, Ctrl 或 Alt 使用消耗品",
     ["options.long.FadeWhenNothingToDo"] = "设置没有任务时 Buffomat 窗口的透明度",
     ["options.long.GroupBuff"] = "一直施放群体BUFF(额外的材料成本)",

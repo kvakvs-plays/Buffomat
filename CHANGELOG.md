@@ -8,6 +8,8 @@ The window stops at the next top-level heading, so the legacy changelog below is
 
 ## Buffomat Classic 2026.11.6
 
+- **Pause if someone is dead.** With this option enabled, Buffomat now offers only resurrections
+  while a player in a group you watch is dead. Buffs resume automatically when everyone is alive.
 - **Buff list in columns.** The buff selection window shows the buff name, the extra text and the buttons
   in columns. A long name or extra text is cut and shown in full in a tooltip. The window keeps its size
   and position when you change the profile or hide a category, and until you reload. The category

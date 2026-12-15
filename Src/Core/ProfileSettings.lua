@@ -40,7 +40,7 @@ end
 ---@field AutoStand boolean Stand up if required for a cast
 ---@field BuffTarget boolean Also try and buff the current target
 ---@field Carrot boolean Whether to track carrot equipped in dungeons
----@field DeathBlock boolean Don't cast group buffs, when somebody is dead
+---@field DeathBlock boolean Only offer resurrections while a watched group member is dead
 ---@field DisableInRestArea boolean Hide BOM and clear tasks if in resting area ZZZ/city or inn
 ---@field DontUseConsumables boolean Prevent use of consumables
 ---@field SomeoneIsDrinking string When someone is drinking low-prio - Show as a comment; hide - no show; show - Show as a task and show buffomat window

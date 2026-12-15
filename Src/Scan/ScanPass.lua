@@ -144,6 +144,9 @@ function module:Present(hadTasks, auraFree)
   local firstToCast = tasklist:SelectTask()
   if firstToCast then
     tasklist:CastButton(firstToCast)
+  elseif self.result.resurrectionOnly then
+    self:ShowInactive(_t("castButton.inactive.DeadMember"))
+    taskListPanelModule:AutoHide("pass:deadMember", BuffomatShared.HideWhenScanBlocked)
   else
     taskListPanelModule:AutoHide("pass:nothing")
     tasklist:CastButton_Nothing()
