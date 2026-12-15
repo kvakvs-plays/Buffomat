@@ -124,6 +124,28 @@ function module.GetInventoryItemLink(slot)
   return link
 end
 
+local getDurability = GetInventoryItemDurability
+local firstEquipped, lastEquipped = INVSLOT_FIRST_EQUIPPED or 1, INVSLOT_LAST_EQUIPPED or 19
+
+---Check equipped gear only. Empty slots and items without durability have no valid maximum.
+---@return number? fraction Lowest remaining durability from 0 to 1, or nil if none is readable
+function module.GetLowestDurability()
+  if not getDurability then
+    return nil
+  end
+  local lowest
+  for slot = firstEquipped, lastEquipped do
+    local current, maximum = getDurability(slot)
+    if not isSecret(current) and not isSecret(maximum) and current and maximum and maximum > 0 then
+      local fraction = current / maximum
+      if not lowest or fraction < lowest then
+        lowest = fraction
+      end
+    end
+  end
+  return lowest
+end
+
 local isModifierKeyDown, isAltKeyDown = IsModifierKeyDown, IsAltKeyDown
 
 ---@return boolean held Any of the Shift / Ctrl / Alt keys

@@ -6,17 +6,24 @@ Src/Changelog.lua). Start every point with a short title phrase in bold: the win
 The window stops at the next top-level heading, so the legacy changelog below is not shown.
 -->
 
-## Buffomat Classic 2026.11.6
+## Buffomat Classic 2026.12.1
 
+- **Group buffs in Quick Settings.** Toggle group buffs from the Buffomat window or minimap menu.
+  Turn them off to use only single-target buffs.
+- **Repair reminder.** If any equipped item drops below 10% durability, the task list reminds you
+  to repair your gear before your next death.
 - **Pause if someone is dead.** With this option enabled, Buffomat now offers only resurrections
   while a player in a group you watch is dead. Buffs resume automatically when everyone is alive.
+
+## Buffomat Classic 2026.11.6
+
 - **Buff list in columns.** The buff selection window shows the buff name, the extra text and the buttons
   in columns. A long name or extra text is cut and shown in full in a tooltip. The window keeps its size
   and position when you change the profile or hide a category, and until you reload. The category
   titles are white and heavier, and the buffs of a category are in a bordered box.
-- **Magical Awareness (Forever).** Buffomat reminds you to use the Elemental Attractor when its Magical
-  Awareness buff is missing. It is on by default and asks only while the Elemental Attractor is in your
-  bags and off cooldown.
+- **Magical Awareness (Forever).** Buffomat reminds you to use the Elemental Attractor when its
+  Magical Awareness buff is missing. It is on by default and asks only while the Elemental Attractor
+  is in your bags and off cooldown.
 
 ## Buffomat Classic 2026.11.5
 

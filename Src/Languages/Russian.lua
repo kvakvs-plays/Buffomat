@@ -186,6 +186,7 @@ function russianModule:Translations()
     ["task.type.Unequip"] = "Снять",
     ["task.error.range"] = "Дистанция",
 
+    ["reminder.repairGear"] = "Прочность ниже 10%. Почините снаряжение до следующей смерти.",
     ["reminder.reputationTrinket"] = "Репутационный аксессуар",
     ["reminder.ridingSpeedTrinket"] = "Аксессуар скорости езды/полёта",
 
@@ -392,6 +393,7 @@ function russianModule:Translations()
     BtnCancel = "Закрыть",
 
     ["popup.QuickSettings"] = "Быстрые настройки",
+    ["popup.UseGroupBuffs"] = "Использовать групповые бафы",
 
     ["optionsMenu.Settings"] = "Настройки",
 

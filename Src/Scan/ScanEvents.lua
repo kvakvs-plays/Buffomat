@@ -104,7 +104,7 @@ local function onBagCooldown()
   scheduler:MarkDirty("bagCooldowns")
 end
 
-local function onWeaponChanged()
+local function onEquipmentChanged()
   scheduler:MarkDirty("weapon")
 end
 
@@ -272,10 +272,11 @@ function module:Init()
   dispatcher:On("TRADE_CLOSED", onBagsChanged)
   dispatcher:On("BAG_UPDATE_COOLDOWN", onBagCooldown)
 
-  -- Weapons and their temporary enchants
-  dispatcher:OnUnit("UNIT_INVENTORY_CHANGED", onWeaponChanged, "player")
-  dispatcher:On("PLAYER_EQUIPMENT_CHANGED", onWeaponChanged)
-  dispatcher:On("WEAPON_ENCHANT_CHANGED", onWeaponChanged)
+  -- Equipped gear, durability and temporary weapon enchants
+  dispatcher:OnUnit("UNIT_INVENTORY_CHANGED", onEquipmentChanged, "player")
+  dispatcher:On("PLAYER_EQUIPMENT_CHANGED", onEquipmentChanged)
+  dispatcher:On("UPDATE_INVENTORY_DURABILITY", onEquipmentChanged)
+  dispatcher:On("WEAPON_ENCHANT_CHANGED", onEquipmentChanged)
 
   -- Player state
   for _, event in ipairs({ "UPDATE_SHAPESHIFT_FORM", "PLAYER_UPDATE_RESTING", "ZONE_CHANGED_INDOORS",

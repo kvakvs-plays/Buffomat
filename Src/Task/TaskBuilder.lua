@@ -1140,6 +1140,10 @@ function module:Build(tasklist, roster, result, auraFree)
     return
   end
 
+  if playerStateModule.needsRepair then
+    tasklist:Comment(_t("reminder.repairGear"))
+  end
+
   if auraFree then
     self:CreateBuffTasks(roster, true)
     if not player.weaponDataUnavailable then

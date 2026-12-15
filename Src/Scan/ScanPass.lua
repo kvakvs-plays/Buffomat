@@ -126,15 +126,17 @@ end
 
 ---Show the task list and put the first castable task on the cast button and macro.
 ---@param hadTasks boolean The list had tasks before this evaluation
+---@param hadComments boolean The list already had a reminder that opens the window
 ---@param auraFree boolean
-function module:Present(hadTasks, auraFree)
+function module:Present(hadTasks, hadComments, auraFree)
   local tasklist = self.tasklist
   scanStatsModule:Count("presents")
 
   if #tasklist.tasks > 0 or #tasklist.comments > 0 then
     taskListPanelModule:AutoShow("pass:haveTasks")
-    if not hadTasks then
-      scanEffectsModule:PlayTaskSound() -- only when tasks appear, not while they stay
+    -- A persistent reminder should neither repeat its sound nor silence a new buff.
+    if not hadTasks and (#tasklist.tasks > 0 or not hadComments) then
+      scanEffectsModule:PlayTaskSound()
     end
   end
 
@@ -148,7 +150,10 @@ function module:Present(hadTasks, auraFree)
     self:ShowInactive(_t("castButton.inactive.DeadMember"))
     taskListPanelModule:AutoHide("pass:deadMember", BuffomatShared.HideWhenScanBlocked)
   else
-    taskListPanelModule:AutoHide("pass:nothing")
+    -- A reminder can be the only reason the window opened.
+    if #tasklist.comments == 0 then
+      taskListPanelModule:AutoHide("pass:nothing")
+    end
     tasklist:CastButton_Nothing()
     if auraFree then
       -- "Nothing to do" would suggest that everyone is buffed
@@ -168,7 +173,7 @@ function module:Evaluate(roster, auraFree)
     self.result = scanResultModule:New()
   end
   local tasklist, result = self.tasklist, self.result
-  local hadTasks = #tasklist.tasks > 0
+  local hadTasks, hadComments = #tasklist.tasks > 0, #tasklist.comments > 0
   tasklist:Clear()
   playerStateModule:ReadMana()
   playerStateModule.manaWakeLimit = nil
@@ -190,7 +195,7 @@ function module:Evaluate(roster, auraFree)
   scanEvaluateModule:Evaluate(roster, result, auraFree)
   taskBuilderModule:Build(tasklist, roster, result, auraFree)
   scanEffectsModule:Run(result, roster.player)
-  self:Present(hadTasks, auraFree)
+  self:Present(hadTasks, hadComments, auraFree)
 
   -- Events which only matter while a task waits for them
   scanEventsModule:SetManaWatch(playerStateModule.manaWakeLimit ~= nil)

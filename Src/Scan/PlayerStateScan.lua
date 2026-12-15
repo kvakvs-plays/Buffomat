@@ -40,6 +40,7 @@ local addonName, ns = ...
 ---@field enchantExpiresAt number? Earliest end of a temporary enchant, GetTime() based
 ---@field inventory table<number, WowItemId> Item ids of the equipment slots Buffomat looks at
 ---@field inventoryLinks table<number, string> Their links
+---@field needsRepair boolean At least one equipped item is below 10% durability
 local module = LibStub("Buffomat-PlayerStateScan") --[[@as PlayerStateScanModule]]
 
 local allBuffsModule = LibStub("Buffomat-AllBuffs") --[[@as AllBuffsModule]]
@@ -65,6 +66,7 @@ module.hasMainhandEnchant = false
 module.hasOffhandEnchant = false
 module.inventory = {}
 module.inventoryLinks = {}
+module.needsRepair = false
 
 local changed = false -- set by `set` during a read
 
@@ -162,12 +164,15 @@ local function enchantBuffId(hasEnchant, enchantId)
   return nil
 end
 
----Read the equipped weapons, trinkets and temporary weapon enchants, and note the
+---Read gear durability, equipped weapons, trinkets and temporary weapon enchants, and note the
 ---enchants on the player's unit, where the buff checks look for them.
 ---@param player BomUnit
 ---@return boolean changed
 function module:ReadEquipment(player)
   changed = false
+  local durability = kvPlayerModule.GetLowestDurability()
+  set("needsRepair", durability ~= nil and durability < 0.1)
+
   for _, slot in ipairs(EQUIPMENT_SLOTS) do
     local itemId = kvPlayerModule.GetInventoryItemID(slot)
     if self.inventory[slot] ~= itemId then

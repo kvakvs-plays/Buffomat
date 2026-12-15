@@ -355,6 +355,56 @@ do
   print("PASS: priest in a 40-man raid: group and single buffs, deadlines, mana, range, pause, death, combat")
 end
 
+-- Both quick menus change the shared setting and refresh tasks without a game event.
+do
+  local f = setup({ class = "PRIEST" })
+  f:buff({ id = FORTITUDE, name = "Fortitude", singleMana = 100, groupMana = 500,
+    groupFamily = { PRAYER }, highestRankGroupId = PRAYER, groupText = "Prayer", groupLink = "[Prayer]" })
+  raidOf(f, 5)
+  local shared = f.globals.BuffomatShared
+  shared.NoGroupBuff, shared.Minimap = false, { hide = false }
+  f:start()
+  local list = f:lib("Buffomat-ScanPass").tasklist
+  equal(list:SelectTask().action.spellId, PRAYER)
+
+  local dropdown = f:lib("LibUIDropDownMenu-4.0")
+  local function noop() end
+  function dropdown:Create_UIDropDownMenu()
+    return { SetClampedToScreen = noop, SetFrameStrata = noop, EnableMouse = noop, SetAttribute = noop,
+      HookScript = noop }
+  end
+  dropdown.ToggleDropDownMenu, dropdown.UIDropDownMenu_AddSeparator = noop, noop
+  function dropdown:UIDropDownMenu_Initialize(frame, initialize) initialize(frame, 1) end
+  local toggle
+  function dropdown:UIDropDownMenu_AddButton(info)
+    if info.value == shared and info.arg1 == "NoGroupBuff" then toggle = info end
+  end
+  f:load("Src/Toolbox/Popup.lua")
+  f:load("Src/Ui/OptionsPopupMenu.lua")
+  f.globals.BuffomatAddon.popupMenuDynamic = f:lib("Buffomat-Popup"):CreatePopup(function()
+    f:lib("Buffomat-ScanScheduler"):Request("optionsUpdate")
+  end)
+
+  ---@param minimap boolean
+  local function clickGroupBuffs(minimap)
+    toggle = nil
+    f:lib("Buffomat-OptionsPopup"):Setup({ GetName = noop }, minimap)
+    assert(toggle, "missing group buff toggle")
+    equal(toggle.checked, not shared.NoGroupBuff)
+    toggle.func(toggle, toggle.arg1, toggle.arg2)
+    f:advance(0.5)
+  end
+  clickGroupBuffs(false)
+  equal(shared.NoGroupBuff, true)
+  equal(#list.tasks, 5)
+  equal(list:SelectTask().action.spellId, FORTITUDE)
+  clickGroupBuffs(true)
+  equal(shared.NoGroupBuff, false)
+  equal(#list.tasks, 1)
+  equal(list:SelectTask().action.spellId, PRAYER)
+  print("PASS: group buff toggle in the window and minimap menus")
+end
+
 -- A paladin: a blessing covers a class
 do
   local f = setup({ class = "PALADIN" })
@@ -425,6 +475,65 @@ do
   f:advance(2.5)
   equal(list:SelectTask().action.spellId, PRAYER, "buffs resume without an aura event")
   print("PASS: party death pause, settings and recovery")
+end
+
+-- A repair reminder is useful even when there is nothing to cast.
+for _, modern in ipairs({ false, true }) do
+  local f = setup({ modern = modern, forever = modern })
+  local gear = f.state.durability
+  gear[1], gear[5], gear[16] = { 5, 50 }, { 0, 0 }, { 80, 80 }
+  if modern then
+    gear[3], gear[6] = { f.secret, 60 }, { 1, f.secret }
+  end
+  f:start()
+  local list = f:lib("Buffomat-ScanPass").tasklist
+  equal(#list.comments, 0, "exactly 10% and unreadable slots do not trigger a reminder")
+
+  f.panel.autoHidden = false
+  f.globals.BuffomatShared.PlaySoundWhenTask = "test"
+  gear[1] = { 4, 50 }
+  f:fire("UPDATE_INVENTORY_DURABILITY")
+  f:advance(0.5)
+  equal(#list.comments, 1)
+  equal(#f.panel.messages, 1)
+  equal(f.panel.autoHidden, false, "the only reminder stays visible")
+  equal(f.panel.buttonEnabled, false)
+  equal(f.state.sound ~= nil, true)
+
+  f.state.sound = nil
+  gear[18] = { 0, 40 }
+  f:fire("PLAYER_EQUIPMENT_CHANGED", 18)
+  f:lib("Buffomat-ScanScheduler"):Request("settings")
+  f:advance(0.5)
+  equal(#list.comments, 1, "one reminder for multiple items")
+  equal(f.state.sound, nil, "the same warning stays quiet")
+
+  gear[1] = nil
+  f:fire("PLAYER_EQUIPMENT_CHANGED", 1)
+  f:advance(0.5)
+  equal(#list.comments, 1, "a broken ranged item still needs repair")
+  gear[18] = { 40, 40 }
+  f:fire("UPDATE_INVENTORY_DURABILITY")
+  f:advance(0.5)
+  equal(#f.panel.messages, 0, "repair clears the reminder")
+  equal(f.panel.autoHidden, true)
+
+  gear[16] = { 7, 80 }
+  f:fire("PLAYER_EQUIPMENT_CHANGED", 16)
+  f:advance(0.5)
+  equal(#list.comments, 1, "equipping damaged gear triggers a reminder")
+  f.state.sound = nil
+  f:buff({ id = FORTITUDE, name = "Fortitude", singleMana = 100 })
+  f:lib("Buffomat-ScanScheduler"):Request("settings")
+  f:advance(0.5)
+  equal(list:SelectTask().action.spellId, FORTITUDE)
+  equal(f.state.sound ~= nil, true, "an existing reminder does not silence a new buff")
+  gear[16] = nil
+  f:fire("PLAYER_EQUIPMENT_CHANGED", 16)
+  f:advance(0.5)
+  equal(#list.comments, 0, "unequipping the last damaged item clears the reminder")
+  equal(f.panel.buttonEnabled, true)
+  print("PASS: " .. (modern and "Forever" or "legacy") .. " low durability reminder")
 end
 
 -- A warrior alone with a sharpening stone

@@ -9,7 +9,7 @@ local addonName, ns = ...
 --- - status: dead / ghost / connected / zone, per unit
 --- - auras: buffs, per unit
 --- - bags / bagCooldowns: bag contents and item cooldowns
---- - weapon: temporary weapon enchants and the equipped weapons
+--- - weapon: equipped gear, durability and temporary weapon enchants
 --- - player: form, mount, resting, zone, tracking, mana
 --- - range: distances to units with a pending task
 --- - deadWatch: status of the dead members only (a resurrection has no event)

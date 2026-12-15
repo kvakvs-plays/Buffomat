@@ -166,6 +166,7 @@ function chineseModule:Translations()
     ["task.type.Unequip"] = "取下装备",
     ["task.error.range"] = "类别",
 
+    ["reminder.repairGear"] = "装备耐久度低于 10%，请在下次死亡前修理装备。",
     ["reminder.reputationTrinket"] = "银色黎明徽记",
     ["reminder.ridingSpeedTrinket"] = "骑术/飞行速度饰品",
 
@@ -366,6 +367,7 @@ function chineseModule:Translations()
     BtnCancel = "取消",
 
     ["popup.QuickSettings"] = "快速设置",
+    ["popup.UseGroupBuffs"] = "使用群体增益",
 
     ["optionsMenu.Settings"] = "设置窗口",
 

@@ -166,6 +166,7 @@ function frenchModule:Translations()
     ["task.type.Unequip"] = "Déséquiper",
     ["task.error.range"] = "Portée",
 
+    ["reminder.repairGear"] = "Durabilité inférieure à 10 %. Réparez votre équipement avant votre prochaine mort.",
     ["reminder.reputationTrinket"] = "Bijou de réputation",
     ["reminder.ridingSpeedTrinket"] = "Bijou de vitesse de monte/vol",
 
@@ -366,6 +367,7 @@ function frenchModule:Translations()
     BtnCancel = "Annuler",
 
     ["popup.QuickSettings"] = "Réglages rapides",
+    ["popup.UseGroupBuffs"] = "Utiliser les buffs de groupe",
 
     ["optionsMenu.Settings"] = "Réglages",
 

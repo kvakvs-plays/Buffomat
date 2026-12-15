@@ -97,6 +97,8 @@ function module:Setup(control, minimap)
 
   table.insert(menuItems, popupModule:Separator())
 
+  table.insert(menuItems, popupModule:Boolean(_t("popup.UseGroupBuffs"), BuffomatShared, "NoGroupBuff", true))
+
   -- --------------------------------------------
   -- Selected spells check on/off
   -- --------------------------------------------

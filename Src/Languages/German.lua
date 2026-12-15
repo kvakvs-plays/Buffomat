@@ -166,6 +166,7 @@ function germanModule:Translations()
     ["task.type.Unequip"] = "Ausrüsten",
     ["task.error.range"] = "Außer Reichweite",
 
+    ["reminder.repairGear"] = "Haltbarkeit unter 10 %. Repariere deine Ausrüstung vor dem nächsten Tod.",
     ["reminder.reputationTrinket"] = "Ruf Schmuckstück",
     ["reminder.ridingSpeedTrinket"] = "Reitgeschwindigkeit Schmuckstück",
 
@@ -366,6 +367,7 @@ function germanModule:Translations()
     BtnCancel = "Abbruch",
 
     ["popup.QuickSettings"] = "Schnelleinstellungen",
+    ["popup.UseGroupBuffs"] = "Gruppenbuffs verwenden",
 
     ["optionsMenu.Settings"] = "Einstellungen",
 

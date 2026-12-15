@@ -217,7 +217,7 @@ function fixture.new(options)
       mounted = false, flying = false, resting = false, stealthed = false, outdoors = true, taxi = false,
       formId = nil, form = 0, instanceType = "none", instanceId = 0, modifier = false, alt = false,
       mana = 1000, maxMana = 1000, spellCooldowns = {}, spellRange = {}, knownSpells = {},
-      weapon = { main = false, off = false }, inventory = {}, validEvents = nil,
+      weapon = { main = false, off = false }, inventory = {}, durability = {}, validEvents = nil,
     },
   }, fixtureClass)
   local state, units = fx.state, fx.units
@@ -375,6 +375,10 @@ function fixture.new(options)
     IsInInstance = function() return state.instanceType ~= "none", state.instanceType end,
     GetInstanceInfo = function() return "", state.instanceType, 0, "", 0, 0, false, state.instanceId end,
     GetInventoryItemID = function(_, slot) return state.inventory[slot] end,
+    GetInventoryItemDurability = function(slot)
+      local item = state.durability[slot]
+      if item then return item[1], item[2] end
+    end,
     GetInventoryItemLink = function(_, slot) return state.inventory[slot] and ("item:" .. state.inventory[slot]) end,
     IsModifierKeyDown = function() return state.modifier end,
     IsAltKeyDown = function() return state.alt end,

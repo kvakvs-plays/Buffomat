@@ -4,7 +4,7 @@ local module = LibStub("Buffomat-Popup") --[[@as PopupModule]]
 local libDropdown = LibStub("LibUIDropDownMenu-4.0")
 
 ---@class GPIPopupDynamic
----@field _Frame Frame Popup currently open in the game (to see if its our popup or not)
+---@field _Frame BomGPIControlPopup Popup currently open in the game (to see if its our popup or not)
 ---@field _where string Where the popup was displayed (cursor, mouse, center)
 ---@field _x number X offset where it was displayed
 ---@field _y number Y offset where it was displayed
@@ -12,6 +12,8 @@ local popupDynamicClass = {}
 popupDynamicClass.__index = popupDynamicClass
 
 ---@class BomGPIControlPopup: Frame
+---@field bomMenuItems BomMenuItemDef[]
+---@field bomPopupMenuCallback fun()
 
 ---@return BomMenuItemDef
 function module:Separator()
@@ -121,7 +123,7 @@ local function generateMenuSeparator(level)
 end
 
 ---@param level number
----@param _frame BomGPIControl
+---@param _frame BomGPIControlPopup
 ---@param menuItemDef BomMenuItemDef
 local function generateClickableMenuItem(level, _frame, menuItemDef)
   ---@type WowPopupMenuItem
@@ -141,14 +143,18 @@ end
 
 ---@param level number
 ---@param menuItemDef BomMenuItemDef
-local function generateBooleanMenuItem(level, menuItemDef)
+---@param onChange fun() Refresh the scan after changing a setting
+local function generateBooleanMenuItem(level, menuItemDef, onChange)
   ---@type WowPopupMenuItem
   local info = {}
   info.text = menuItemDef.text
   info.value = menuItemDef.value
   info.arg1 = menuItemDef.arg1
   info.arg2 = menuItemDef.arg2
-  info.checked = menuItemDef.arg2 and not menuItemDef.value[menuItemDef.arg1] or menuItemDef.value[menuItemDef.arg1]
+  info.checked = menuItemDef.value[menuItemDef.arg1]
+  if menuItemDef.arg2 then
+    info.checked = not info.checked
+  end
   info.func = function(menuItm, a1, _a2, _chk)
     menuItm.value[a1] = not menuItm.value[a1]
     local buffomatModule = LibStub("Buffomat-Buffomat") ---@type BuffomatModule
@@ -159,13 +165,15 @@ local function generateBooleanMenuItem(level, menuItemDef)
         buffomatModule.libIcon:Show("BuffomatIcon")
       end
     end
+    onChange()
   end
   info.hasArrow = false
   libDropdown:UIDropDownMenu_AddButton(info, level)
 end
 
 ---Called implicitly by libDD:UIDropDownMenu_Initialize
----@param frame BomGPIControl
+---@param frame BomGPIControlPopup
+---@param level number?
 ---@param menuList nil|BomMenuItemDef[]
 function module.GenerateMenuItems(frame, level, menuList)
   if level == nil then
@@ -180,7 +188,7 @@ function module.GenerateMenuItems(frame, level, menuList)
     elseif menuItemDef.type == "click" then
       generateClickableMenuItem(level, frame, menuItemDef) -- Normal menu item, with click handler
     elseif menuItemDef.type == "boolean" then
-      generateBooleanMenuItem(level, menuItemDef)          -- Menu item which toggles a boolean value
+      generateBooleanMenuItem(level, menuItemDef, frame.bomPopupMenuCallback)
     elseif menuItemDef.type == "separator" then
       generateMenuSeparator(level)                         -- Just a narrow empty row
     end
@@ -205,7 +213,7 @@ function popupDynamicClass:SetMenuItems(items)
 end
 
 ---@return GPIPopupDynamic
----@param callbackFn function
+---@param callbackFn fun() Called after a checkbox changes its saved setting
 function module:CreatePopup(callbackFn)
   local popup = {} --[[@as GPIPopupDynamic]]
   setmetatable(popup, popupDynamicClass)
